@@ -13,3 +13,4 @@ digest
 httpuv
 later
 testthat
+shinytest2
