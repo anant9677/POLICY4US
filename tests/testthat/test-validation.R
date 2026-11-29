@@ -16,6 +16,24 @@ test_that("samples are reproducible from the seed and capped at the population",
   expect_named(s1, names(empty_validation()))
 })
 
+test_that("sample_hits records a dictionary version id when the caller supplies one", {
+  s <- sample_hits(mk_hits(5), 5, 1, "Dictionary", dict_version = "abc123")
+  expect_true(all(s$dict_version == "abc123"))
+  s2 <- sample_hits(mk_hits(5), 5, 1, "Dictionary")
+  expect_true(all(is.na(s2$dict_version)))
+})
+
+test_that("precision_table flags a category whose dict_version no longer matches", {
+  v <- sample_hits(mk_hits(4), 4, 1, "Dictionary", dict_version = "old_hash")
+  v$coder1 <- "Relevant"
+  p_same  <- precision_table(v, current_hashes = list(Dictionary = "old_hash"))
+  p_diff  <- precision_table(v, current_hashes = list(Dictionary = "new_hash"))
+  p_none  <- precision_table(v)
+  expect_false(p_same$stale)
+  expect_true(p_diff$stale)
+  expect_true(is.na(p_none$stale))
+})
+
 test_that("codes are normalised", {
   expect_equal(normalise_code(c("R", "relevant", "1", "Yes", "N", "not relevant", "0", "maybe", NA)),
                c(rep("Relevant", 4), rep("Not relevant", 3), "", ""))

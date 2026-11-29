@@ -11,12 +11,18 @@ empty_validation <- function() {
   data.frame(hit_id = character(0), list_type = character(0), category = character(0),
              doc_id = character(0), display = character(0), sent_key = character(0),
              sentence = character(0), match = character(0), start = integer(0),
-             seed = integer(0), coder1 = character(0), coder2 = character(0),
+             seed = integer(0), dict_version = character(0),
+             coder1 = character(0), coder2 = character(0),
              note = character(0), stringsAsFactors = FALSE)
 }
 
-#' Reproducible random sample of n hits (all hits if fewer)
-sample_hits <- function(hits, n, seed, list_type) {
+#' Reproducible random sample of n hits (all hits if fewer).
+#' @param dict_version the category_hash() of the dictionary/lexicon this
+#'   sample's hits were extracted from, recorded on every row so a later
+#'   edit to the dictionary can be detected as having invalidated the
+#'   sample (see mod_validation.R's staleness check). NA if not supplied
+#'   (e.g. a caller that does not track dictionary versions).
+sample_hits <- function(hits, n, seed, list_type, dict_version = NA_character_) {
   if (!nrow(hits)) stop("This category has no hits to sample.", call. = FALSE)
   n <- min(as.integer(n), nrow(hits))
   set.seed(as.integer(seed))
@@ -24,6 +30,7 @@ sample_hits <- function(hits, n, seed, list_type) {
   s <- hits[idx, , drop = FALSE]
   s$list_type <- list_type
   s$seed <- as.integer(seed)
+  s$dict_version <- dict_version
   s$coder1 <- ""; s$coder2 <- ""; s$note <- ""
   s <- s[, names(empty_validation())]
   rownames(s) <- NULL
@@ -52,8 +59,17 @@ wilson_ci <- function(x, n, conf = 0.95) {
   c(lower = max(0, centre - half), upper = min(1, centre + half))
 }
 
-#' Precision per category from coder-1 codes; `totals` = total hits per category
-precision_table <- function(v, totals = NULL) {
+#' Precision per category from coder-1 codes; `totals` = total hits per category.
+#' @param current_hashes optional named list/vector, e.g.
+#'   list(Dictionary = category_hash(themes), Modality = category_hash(lexicon)),
+#'   giving the CURRENT version id for each list type. When supplied, a
+#'   `stale` column flags any category whose sample was drawn under a
+#'   dictionary/lexicon version that no longer matches (i.e. the dictionary
+#'   was edited after the sample was drawn, so precision here may no longer
+#'   reflect what the current dictionary would find). NA (not TRUE/FALSE)
+#'   when no dict_version was recorded or no current_hashes were given, so
+#'   old project files and callers that don't track versions are left alone.
+precision_table <- function(v, totals = NULL, current_hashes = NULL) {
   if (!nrow(v)) return(NULL)
   keys <- unique(v[, c("list_type", "category")])
   rows <- lapply(seq_len(nrow(keys)), function(i) {
@@ -62,12 +78,18 @@ precision_table <- function(v, totals = NULL) {
     rel <- sum(s$coder1 == "Relevant")
     ci <- wilson_ci(rel, coded)
     tot <- if (!is.null(totals)) totals[[paste(keys$list_type[i], keys$category[i], sep = "::")]] else NA
+    dv <- if ("dict_version" %in% names(s)) s$dict_version[1] else NA_character_
+    stale <- NA
+    if (!is.null(current_hashes) && !is.na(dv)) {
+      cur <- current_hashes[[keys$list_type[i]]]
+      if (!is.null(cur)) stale <- !identical(dv, cur)
+    }
     data.frame(list = keys$list_type[i], category = keys$category[i],
                total_hits = if (is.null(tot)) NA_integer_ else as.integer(tot),
                sampled = nrow(s), coded = coded, relevant = rel,
                precision = if (coded) round(rel / coded, 3) else NA_real_,
                ci95_lower = round(ci[["lower"]], 3), ci95_upper = round(ci[["upper"]], 3),
-               seed = s$seed[1], stringsAsFactors = FALSE)
+               seed = s$seed[1], dict_version = dv, stale = stale, stringsAsFactors = FALSE)
   })
   do.call(rbind, rows)
 }

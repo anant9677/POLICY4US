@@ -177,6 +177,7 @@ load_project <- function(path) {
   parse_category_text(p$dict_text, allow_empty = TRUE)
   parse_category_text(p$lex_text)
   if (is.null(p$validation)) p$validation <- empty_validation()
+  if (is.null(p$validation$dict_version)) p$validation$dict_version <- rep(NA_character_, nrow(p$validation))
   if (is.null(p$docs$sha256)) p$docs$sha256 <- NA_character_
   p
 }

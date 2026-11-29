@@ -38,6 +38,28 @@ test_that("documents module: upload, skip duplicates, edit label/year, remove", 
   })
 })
 
+test_that("documents module: duplicate content under a different file name is skipped", {
+  r <- new_state()
+  original <- write_txt(POLICY_1982, "policy_1982.txt")
+  renamed_copy <- write_txt(POLICY_1982, "same_content_different_name.txt")
+  shiny::testServer(mod_documents_server, args = list(r = r), {
+    session$setInputs(files = upload_df(original))
+    expect_equal(nrow(r$docs), 1)
+    session$setInputs(files = upload_df(renamed_copy))
+    expect_equal(nrow(r$docs), 1)    # same content, different file name -> still skipped
+  })
+})
+
+test_that("documents module: two identical files chosen in the same upload batch are deduplicated", {
+  r <- new_state()
+  one <- write_txt(POLICY_2022, "a.txt")
+  two <- write_txt(POLICY_2022, "b.txt")   # same content as a.txt, different name, same batch
+  shiny::testServer(mod_documents_server, args = list(r = r), {
+    session$setInputs(files = upload_df(c(one, two)))
+    expect_equal(nrow(r$docs), 1)
+  })
+})
+
 test_that("dictionary module: empty by default, invalid rejected, valid applied, file round-trip", {
   r <- new_state()
   r$docs <- make_test_docs()[, names(empty_docs())]
@@ -126,6 +148,20 @@ test_that("validation module: sample, code, precision, no duplicate sample", {
     expect_equal(nrow(r$validation), 5)
     session$setInputs(list = "Dictionary", category = "Nature", clear = 1)
     expect_equal(nrow(r$validation), 2)
+  })
+})
+
+test_that("validation module warns when the dictionary changes after a sample was drawn", {
+  r <- loaded_state()
+  a <- make_analysis(r)
+  shiny::testServer(mod_validation_server, args = list(r = r, a = a), {
+    session$setInputs(list = "Dictionary", category = "Nature", n = 2, seed = 1, draw = 1)
+    expect_true(all(!is.na(r$validation$dict_version)))
+    expect_null(output$staleness)   # just drawn: not stale yet
+    r$dict_text <- "Nature: green"  # same category name, different terms -> new version id
+    session$flushReact()
+    expect_match(paste(as.character(output$staleness), collapse = ""),
+                 "changed since this category's sample was drawn")
   })
 })
 

@@ -17,6 +17,7 @@ mod_validation_ui <- function(id) {
     ),
     bslib::navset_card_tab(
       bslib::nav_panel("Code (coder 1)",
+        shiny::uiOutput(ns("staleness")),
         shiny::uiOutput(ns("progress")),
         shiny::uiOutput(ns("current")),
         shiny::div(class = "d-flex gap-2 mt-3",
@@ -45,6 +46,9 @@ mod_validation_ui <- function(id) {
 mod_validation_server <- function(id, r, a) {
   shiny::moduleServer(id, function(input, output, session) {
     cats_for <- function(list) if (identical(list, "Dictionary")) a$themes() else a$lexicon()
+    current_hash_for <- function(list) category_hash(cats_for(list))
+    current_hashes <- shiny::reactive(list(Dictionary = category_hash(a$themes()),
+                                           Modality = category_hash(a$lexicon())))
 
     shiny::observe({
       cats <- names(cats_for(input$list))
@@ -73,7 +77,8 @@ mod_validation_server <- function(id, r, a) {
       }
       res <- tryCatch({
         hits <- extract_hits(a$sentences(), cats_for(input$list), input$category)
-        sample_hits(hits, input$n %||% 50, input$seed %||% 2026, input$list)
+        sample_hits(hits, input$n %||% 50, input$seed %||% 2026, input$list,
+                   dict_version = current_hash_for(input$list))
       }, error = function(e) {
         shiny::showNotification(conditionMessage(e), type = "error", duration = 6)
         NULL
@@ -113,6 +118,26 @@ mod_validation_server <- function(id, r, a) {
                        sum(v$coder1 %in% CODES), sum(v$coder1 == "Relevant")))
     })
 
+    # Has the dictionary/lexicon changed since this category's sample was
+    # drawn? (the UI tells the user to "freeze" it first, but nothing used
+    # to enforce or even detect a later edit - see dict_version on each row.)
+    stale <- shiny::reactive({
+      q <- queue()
+      if (!length(q)) return(FALSE)
+      recorded <- unique(r$validation$dict_version[q])
+      length(recorded) != 1 || is.na(recorded) || !identical(recorded, current_hash_for(input$list))
+    })
+
+    output$staleness <- shiny::renderUI({
+      if (!isTRUE(stale())) return(NULL)
+      shiny::div(class = "alert alert-warning",
+        sprintf(paste0("The %s definitions have changed since this category's sample was drawn ",
+                       "(current version id: %s). Precision below may no longer reflect what the ",
+                       "current dictionary finds. Delete this sample and draw a new one, or revert your edit."),
+               if (identical(input$list, "Dictionary")) "dictionary" else "modal-class",
+               current_hash_for(input$list)))
+    })
+
     output$current <- shiny::renderUI({
       i <- current_row()
       if (is.null(i)) return(NULL)
@@ -149,7 +174,7 @@ mod_validation_server <- function(id, r, a) {
     shiny::observeEvent(input$prev, if (pos() > 1L) pos(pos() - 1L))
 
     # ---- results -------------------------------------------------------------
-    prec <- shiny::reactive(precision_table(r$validation, totals()))
+    prec <- shiny::reactive(precision_table(r$validation, totals(), current_hashes = current_hashes()))
     output$prec <- DT::renderDT({
       p <- prec()
       shiny::validate(shiny::need(!is.null(p), "Draw and code a sample first."))

@@ -37,7 +37,14 @@ mod_documents_server <- function(id, r) {
 
     shiny::observeEvent(input$files, {
       f <- input$files
-      dup <- f$name %in% r$docs$file
+      # Duplicate check is by CONTENT (SHA-256), not just file name: the same
+      # policy re-uploaded under a different file name (a renamed copy, a
+      # re-export) would otherwise be silently double-counted, skewing every
+      # normalised frequency/keyness/modality number. Checked against both
+      # documents already in the corpus and against earlier files in this
+      # same upload batch (two identical files chosen together).
+      sha <- vapply(f$datapath, file_sha256, character(1), USE.NAMES = FALSE)
+      dup <- f$name %in% r$docs$file | sha %in% r$docs$sha256 | duplicated(sha)
       if (any(dup)) {
         shiny::showNotification(paste("Already in corpus, skipped:", paste(f$name[dup], collapse = ", ")),
                                 type = "warning", duration = 6)
