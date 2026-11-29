@@ -81,13 +81,36 @@ category_editor_server <- function(input, output, session, r, field, default, wh
 }
 
 APP_CSS <- "
-textarea.form-control { font-family: Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; }
+:root {
+  --p4us-ink: #26333E;
+  --p4us-ink-deep: #1C2B36;
+  --p4us-forest: #45936F;
+  --p4us-forest-light: #5FB489;
+  --p4us-paper: #F7F6F2;
+}
+textarea.form-control { font-family: 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; }
 .preview-box { max-height: 460px; overflow-y: auto; white-space: pre-wrap;
                font-family: Georgia, 'Times New Roman', serif; font-size: 0.95rem; line-height: 1.5; }
 .kwic-pre { text-align: right; color: #555; }
-.kwic-key { font-weight: 700; color: #0B5C7A; }
+.kwic-key { font-weight: 700; color: var(--p4us-forest); }
 .empty-hint { color: #6c757d; padding: 2rem; text-align: center; }
 pre.shiny-text-output { white-space: pre-wrap; word-break: normal; font-size: 0.85rem; }
+
+/* Navbar brand lockup: mark + custom wordmark (matches the POLICY4US brand kit) */
+.navbar-brand { display: inline-flex; align-items: center; }
+.p4us-brand {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+}
+.p4us-brand-mark { height: 28px; width: auto; display: inline-block; }
+.p4us-brand-word {
+  display: inline-flex; align-items: baseline;
+  font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 1.05rem;
+  letter-spacing: 0; color: var(--p4us-paper);
+}
+.p4us-brand-word span { margin-right: 0.12em; }
+.p4us-brand-word span:last-child { margin-right: 0; }
+
+.navbar.bg-primary, .navbar[style*='background-color: #26333E'] { border-bottom: 1px solid var(--p4us-ink-deep); }
 "
 
 #' NULL/NA default (base R only has %||% from 4.4)

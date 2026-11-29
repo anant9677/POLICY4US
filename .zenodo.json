@@ -1,7 +1,7 @@
 {
   "title": "POLICY4US: corpus-assisted policy discourse analysis for macOS",
   "upload_type": "software",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "license": "MIT",
   "creators": [
     {
@@ -19,5 +19,5 @@
     "GIS4US"
   ],
   "description": "<p>POLICY4US is a desktop R/Shiny application for corpus-assisted policy discourse analysis. It treats policy texts as data using established methods (frequency, log-likelihood keyness with Log Ratio, MI/t/LL collocation, concordance, Biber modal classes and dictionary content analysis), with built-in validation (precision with Wilson intervals, Cohen's kappa, Krippendorff's alpha) and a replication-package export. All processing runs locally on macOS.</p><p>POLICY4US is part of the GIS4US family of research tools.</p>",
-  "notes": "0.3.1 adds two documentation tabs: Methods & References (every statistic's formula, citation and a verifiable DOI/ISBN) and Guide (step-by-step workflow walkthrough); both are collapsible accordions. No statistic or analysis code changed."
+  "notes": "0.3.2 gives POLICY4US its own visual identity within the GIS4US family: an original icon and wordmark (a policy page with one phrase pulled out as a quotation, and a custom '4' built from text-line strokes rather than GIS4US's pixel grid), plus a matching Ink/Forest navbar theme with self-hosted IBM Plex typography. No statistic or analysis code changed."
 }
