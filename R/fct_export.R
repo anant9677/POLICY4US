@@ -2,24 +2,95 @@
 # Provenance (checksums, versions), cited methods note, Excel export,
 # replication package and project save/load.
 
-APP_VERSION <- "0.2.4"
+APP_VERSION <- "0.3.0"
 
-REFERENCES <- c(
-  "Baker, P., Gabrielatos, C., KhosraviNik, M., Krzyzanowski, M., McEnery, T., & Wodak, R. (2008). A useful methodological synergy? Combining critical discourse analysis and corpus linguistics to examine discourses of refugees and asylum seekers in the UK press. Discourse & Society, 19(3), 273-306.",
-  "Benoit, K., Watanabe, K., Wang, H., Nulty, P., Obeng, A., Muller, S., & Matsuo, A. (2018). quanteda: An R package for the quantitative analysis of textual data. Journal of Open Source Software, 3(30), 774.",
-  "Biber, D., Johansson, S., Leech, G., Conrad, S., & Finegan, E. (1999). Longman Grammar of Spoken and Written English. Harlow: Longman.",
-  "Church, K. W., & Hanks, P. (1990). Word association norms, mutual information, and lexicography. Computational Linguistics, 16(1), 22-29.",
-  "Church, K., Gale, W., Hanks, P., & Hindle, D. (1991). Using statistics in lexical analysis. In U. Zernik (Ed.), Lexical Acquisition (pp. 115-164). Hillsdale, NJ: Erlbaum.",
-  "Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37-46.",
-  "Dunning, T. (1993). Accurate methods for the statistics of surprise and coincidence. Computational Linguistics, 19(1), 61-74.",
-  "Evert, S. (2008). Corpora and collocations. In A. Ludeling & M. Kyto (Eds.), Corpus Linguistics: An International Handbook (Vol. 2, pp. 1212-1248). Berlin: de Gruyter.",
-  "Fairclough, N. (2003). Analysing Discourse: Textual Analysis for Social Research. London: Routledge.",
-  "Grimmer, J., & Stewart, B. M. (2013). Text as data: The promise and pitfalls of automatic content analysis methods for political texts. Political Analysis, 21(3), 267-297.",
-  "Hardie, A. (2014). Log Ratio - an informal introduction. ESRC Centre for Corpus Approaches to Social Science (CASS), Lancaster University.",
-  "Krippendorff, K. (2004). Content Analysis: An Introduction to Its Methodology (2nd ed.). Thousand Oaks, CA: Sage.",
-  "Rayson, P., & Garside, R. (2000). Comparing corpora using frequency profiling. In Proceedings of the Workshop on Comparing Corpora (ACL 2000), 1-6.",
-  "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209-212."
+# Every reference used anywhere in POLICY4US (methods note, replication package,
+# Export tab, Methods & References tab), as structured records rather than
+# plain strings, so the app can show a verifiable link (DOI, or the best
+# available stable identifier) next to every citation, not just the author/year.
+# `doi`/`url`/`isbn` are mutually exclusive: at most one is set, in that order
+# of preference. All were checked against the publisher/ACL-Anthology/DOI
+# record itself (not guessed from the citation's shape) when this list was
+# last reviewed (2026-11-29) -- see the "How these were checked" note in the
+# Methods & References tab. A reference with none of the three genuinely has
+# no stable online identifier (true of several pre-2000 edited-volume
+# chapters and books); that is stated as such, never left silently blank.
+REFERENCES <- list(
+  list(key = "rayson_garside_2000", used_for = "Keyness: log-likelihood G2 critical values and reporting convention",
+       citation = "Rayson, P., & Garside, R. (2000). Comparing corpora using frequency profiling. In Proceedings of the Workshop on Comparing Corpora (ACL 2000), 1-6.",
+       doi = "10.3115/1117729.1117730"),
+  list(key = "dunning_1993", used_for = "Keyness G2 formula; collocation log-likelihood (LL)",
+       citation = "Dunning, T. (1993). Accurate methods for the statistics of surprise and coincidence. Computational Linguistics, 19(1), 61-74.",
+       url = "https://aclanthology.org/J93-1003/"),
+  list(key = "hardie_2014", used_for = "Keyness: Log Ratio effect size",
+       citation = "Hardie, A. (2014). Log Ratio - an informal introduction. ESRC Centre for Corpus Approaches to Social Science (CASS), Lancaster University.",
+       url = "https://cass.lancs.ac.uk/log-ratio-an-informal-introduction/"),
+  list(key = "church_hanks_1990", used_for = "Collocation: Mutual Information (MI)",
+       citation = "Church, K. W., & Hanks, P. (1990). Word association norms, mutual information, and lexicography. Computational Linguistics, 16(1), 22-29.",
+       url = "https://aclanthology.org/J90-1003/"),
+  list(key = "church_et_al_1991", used_for = "Collocation: t-score",
+       citation = "Church, K., Gale, W., Hanks, P., & Hindle, D. (1991). Using statistics in lexical analysis. In U. Zernik (Ed.), Lexical Acquisition (pp. 115-164). Hillsdale, NJ: Erlbaum.",
+       note = "Pre-DOI-era edited-volume chapter; no stable online identifier found."),
+  list(key = "evert_2008", used_for = "Collocation: LL via a 2x2 contingency table",
+       citation = "Evert, S. (2008). Corpora and collocations. In A. Ludeling & M. Kyto (Eds.), Corpus Linguistics: An International Handbook (Vol. 2, pp. 1212-1248). Berlin: De Gruyter Mouton.",
+       doi = "10.1515/9783110213881.2.1212"),
+  list(key = "krippendorff_2004", used_for = "Dictionary-based content analysis; Krippendorff's alpha",
+       citation = "Krippendorff, K. (2004). Content Analysis: An Introduction to Its Methodology (2nd ed.). Thousand Oaks, CA: Sage.",
+       isbn = "978-0-7619-1544-7"),
+  list(key = "biber_et_al_1999", used_for = "Modality: semantic classes of modal/semi-modal verbs",
+       citation = "Biber, D., Johansson, S., Leech, G., Conrad, S., & Finegan, E. (1999). Longman Grammar of Spoken and Written English. Harlow: Longman.",
+       isbn = "0-582-23725-4"),
+  list(key = "fairclough_2003", used_for = "Modality read as a marker of commitment",
+       citation = "Fairclough, N. (2003). Analysing Discourse: Textual Analysis for Social Research. London: Routledge.",
+       isbn = "978-0-415-25893-7"),
+  list(key = "wilson_1927", used_for = "Validation: 95% confidence interval for precision",
+       citation = "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209-212.",
+       doi = "10.2307/2276774"),
+  list(key = "cohen_1960", used_for = "Inter-coder reliability: Cohen's kappa",
+       citation = "Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37-46.",
+       doi = "10.1177/001316446002000104"),
+  list(key = "grimmer_stewart_2013", used_for = "Why dictionary hits are validated, not trusted outright",
+       citation = "Grimmer, J., & Stewart, B. M. (2013). Text as data: The promise and pitfalls of automatic content analysis methods for political texts. Political Analysis, 21(3), 267-297.",
+       doi = "10.1093/pan/mps028"),
+  list(key = "baker_et_al_2008", used_for = "Overall approach: corpus-assisted discourse studies",
+       citation = "Baker, P., Gabrielatos, C., KhosraviNik, M., Krzyzanowski, M., McEnery, T., & Wodak, R. (2008). A useful methodological synergy? Combining critical discourse analysis and corpus linguistics to examine discourses of refugees and asylum seekers in the UK press. Discourse & Society, 19(3), 273-306.",
+       doi = "10.1177/0957926508088962"),
+  list(key = "benoit_et_al_2018", used_for = "Software: quanteda (tokenisation, corpus and dfm engine)",
+       citation = "Benoit, K., Watanabe, K., Wang, H., Nulty, P., Obeng, A., Muller, S., & Matsuo, A. (2018). quanteda: An R package for the quantitative analysis of textual data. Journal of Open Source Software, 3(30), 774.",
+       doi = "10.21105/joss.00774")
 )
+
+#' The one stable identifier for a reference record, as a markup-free string,
+#' in the fixed preference order doi > url > isbn > "no stable identifier found".
+reference_identifier <- function(ref) {
+  if (!is.null(ref$doi))  return(paste0("https://doi.org/", ref$doi))
+  if (!is.null(ref$url))  return(ref$url)
+  if (!is.null(ref$isbn)) return(paste0("ISBN ", ref$isbn))
+  "no stable online identifier found"
+}
+
+#' One reference as a single plain-text line (citation + identifier), for
+#' references.txt and the Excel export -- never for in-app display (that
+#' needs a clickable link; see mod_methods.R / mod_export.R).
+reference_line <- function(ref) paste0(ref$citation, "  [", reference_identifier(ref), "]")
+
+REFERENCES_TEXT <- vapply(REFERENCES, reference_line, character(1))
+
+#' One reference's identifier as a clickable in-app link (DOI/URL), or a
+#' plain muted note when the reference genuinely has no stable one.
+reference_link <- function(ref) {
+  if (!is.null(ref$doi)) {
+    href <- paste0("https://doi.org/", ref$doi)
+    return(shiny::tags$a(href = href, target = "_blank", rel = "noopener", paste("DOI:", ref$doi)))
+  }
+  if (!is.null(ref$url)) {
+    return(shiny::tags$a(href = ref$url, target = "_blank", rel = "noopener", "link"))
+  }
+  if (!is.null(ref$isbn)) {
+    return(shiny::tags$span(class = "text-muted", paste("ISBN", ref$isbn)))
+  }
+  shiny::tags$span(class = "text-muted fst-italic", ref$note %||% "no stable online identifier found")
+}
 
 #' SHA-256 of a file (input integrity / provenance)
 file_sha256 <- function(path) digest::digest(file = path, algo = "sha256")
@@ -132,7 +203,7 @@ write_replication_zip <- function(zipfile, docs, dict_text, lex_text, sheets, me
   writeLines(lex_text, file.path(root, "modality_lexicon.txt"))
   write_analysis_xlsx(file.path(root, "results.xlsx"), sheets)
   writeLines(methods, file.path(root, "methods_note.txt"))
-  writeLines(REFERENCES, file.path(root, "references.txt"))
+  writeLines(REFERENCES_TEXT, file.path(root, "references.txt"))
   writeLines(session_text(), file.path(root, "session_info.txt"))
   do.call(save_project, c(list(path = file.path(root, "project.rds")), project_args))
   writeLines(c(

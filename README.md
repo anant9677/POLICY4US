@@ -1,4 +1,4 @@
-# POLICY4US 0.2.4
+# POLICY4US 0.3.0
 
 *Part of the GIS4US family of research tools.*
 
@@ -21,7 +21,7 @@ bash ~/Downloads/restR/POLICY4US/install.sh --test
 The installer does the following:
 - installs the R packages;
 - syntax-checks every file;
-- runs all 251 tests;
+- runs all 415 tests;
 - builds `~/Applications/POLICY4US.app` and opens it.
 
 | Task | Command |
@@ -38,6 +38,8 @@ Closing the window stops R. Reloading the page does not stop it. While POLICY4US
 
 ## Workflow and methods
 
+The **Guide** tab walks through this exact order, step by step, with what to check before moving on. The **Methods & References** tab gives every method below its formula and a clickable DOI/ISBN, so you can verify each one directly against its source.
+
 | Tab | Method | Reference |
 |---|---|---|
 | **1 Documents** | Text extraction, cleaning, SHA-256 checksum of every original file, cleaned-text download | - |
@@ -49,6 +51,8 @@ Closing the window stops R. Reloading the page does not stop it. While POLICY4US
 | **7 Modality** | Modal verbs and semi-modals in Biber et al.'s three semantic classes, per 1,000 words | Biber et al. 1999; Fairclough 2003 |
 | **8 Validation** | Random sample of matches (seed recorded) coded Relevant / Not relevant, giving **precision with a Wilson 95% CI**. A blind sheet goes to a second coder, giving **Cohen's kappa** and **Krippendorff's alpha** | Wilson 1927; Cohen 1960; Krippendorff 2004; Grimmer & Stewart 2013 |
 | **9 Export** | Excel workbook, **replication package (.zip)**, a cited **methods note** written from your exact settings, and project save/open | - |
+| **Guide** | Step-by-step walkthrough of the workflow above: what each step does, why it comes where it does, what to check before moving on | - |
+| **Methods & References** | The formula, the citation and a verifiable DOI/ISBN/URL link for every statistic in this table, plus the live methods note for your current run | - |
 
 ### Recommended order (makes the analysis defensible)
 
@@ -80,7 +84,7 @@ Closing the window stops R. Reloading the page does not stop it. While POLICY4US
 
 ---
 
-## Tests (251 expectations)
+## Tests (415 expectations)
 
 - **Reference checks:**
   - G2 against a hand calculation of the Rayson & Garside formula, and against quanteda's 4-cell G2;
@@ -88,6 +92,7 @@ Closing the window stops R. Reloading the page does not stop it. While POLICY4US
   - the Wilson CI against `prop.test(correct = FALSE)`;
   - kappa and alpha against the `irr` package (`kappa2`, `kripp.alpha`);
   - SHA-256 against the system `sha256sum`/`shasum`.
+  - every reference in the **Methods & References** tab has exactly one verifiable identifier (DOI, URL or ISBN) and is actually cited by the method card that uses it, so a typo'd or missing citation fails the build rather than shipping silently.
 - **Behaviour:** text cleaning, the matching engine, the Biber classes (including the month "May"), sampling reproducibility, import/export, the replication package contents, and every Shiny module (`shiny::testServer`).
 - **What the tests cannot show:** whether *your* dictionary measures what you intend. That is what tab 8 is for.
 

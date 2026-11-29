@@ -1,5 +1,12 @@
 # POLICY4US news
 
+## 0.3.0 (2026-11-29)
+
+- New **Methods & References** tab: every statistic POLICY4US reports (keyness G2 + Log Ratio, MI/t-score/LL collocates, dictionary-based content analysis, Biber et al. modality classes, Wilson CI, Cohen's kappa, Krippendorff's alpha) now has its formula, its citation, and a clickable DOI/ISBN link shown in the app itself, so a reader can check the method without leaving POLICY4US. The reference list (`REFERENCES`) is now a structured record per citation (what it's used for, and a verified DOI, URL or ISBN) rather than a flat text list; the Export tab and the replication package's `references.txt` draw from the same structured list, so the app and the exported package can never disagree about a citation.
+- New **Guide** tab: a step-by-step walkthrough of all nine numbered tabs, in the order they are meant to be used, explaining what each step does, why it comes where it does, and what to check before moving to the next one (including the step 3-5 <-> step 6 loop, and the "freeze the dictionary before validating" rule).
+- Both tabs are documentation only: no analysis code, no statistic, and no default changed.
+- New tests cover the reference data's internal consistency, the identifier-formatting helpers, that every Methods card actually cites a reference that exists, and that the Guide covers all nine steps in order; the live-browser smoke test now also visits both new tabs.
+
 ## 0.2.4 (2026-11-15)
 
 - Document labels no longer repeat the year when the label already contains it ("Tourism Policy 1982", not "Tourism Policy 1982 (1982)"); a test covers this.

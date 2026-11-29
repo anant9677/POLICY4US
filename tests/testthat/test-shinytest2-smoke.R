@@ -55,7 +55,8 @@ test_that("the app starts without crashing, loads a document, and every tab rend
   # `a$toks()` or `a$sentences()` for the first time is exactly where a
   # cross-module reactive-wiring crash would show up.
   for (tab in c("2 Overview", "3 Keywords", "4 Collocates", "5 Concordance", "6 Dictionary",
-                "7 Modality", "8 Validation", "9 Export", "1 Documents")) {
+                "7 Modality", "8 Validation", "9 Export", "Methods & References", "Guide",
+                "1 Documents")) {
     driver$set_inputs(nav = tab)
     driver$wait_for_idle(timeout = 10000)
     html <- driver$get_html("body")

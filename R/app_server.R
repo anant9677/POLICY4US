@@ -35,6 +35,7 @@ app_server <- function(input, output, session) {
   r <- new_state()
   a <- make_analysis(r)
 
+  mod_guide_server("guide")
   mod_documents_server("documents", r)
   mod_overview_server("overview", a)
   mod_keyness_server("keyness", r, a)
@@ -44,6 +45,7 @@ app_server <- function(input, output, session) {
   mod_modality_server("modality", r, a)
   val <- mod_validation_server("validation", r, a)
   mod_export_server("export", r, a, val)
+  mod_methods_server("methods", r, a, val)
 
   # Desktop mode: when the last window closes, stop R after a short grace
   # period (so a page reload does not kill the app).

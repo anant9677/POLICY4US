@@ -28,7 +28,11 @@ mod_export_ui <- function(id) {
       shiny::p(class = "text-muted small", "Opening a project replaces the documents currently loaded."),
       shiny::hr(),
       bslib::card_title("References"),
-      shiny::tags$ul(class = "small", lapply(REFERENCES, shiny::tags$li))
+      shiny::p(class = "small text-muted",
+               "Every statistic POLICY4US reports traces to one of these. Full details, with DOI/ISBN links and the ",
+               "underlying formulas, are in the ", shiny::strong("Methods & References"), " tab."),
+      shiny::tags$ul(class = "small", lapply(REFERENCES, function(ref)
+        shiny::tags$li(ref$citation, " ", reference_link(ref))))
     )
   )
 }
@@ -67,7 +71,7 @@ mod_export_server <- function(id, r, a, validation) {
         Dictionary       = cats_df(th),
         Modal_classes    = cats_df(lx),
         Methods_note     = data.frame(methods_note = methods_txt()),
-        References       = data.frame(reference = REFERENCES)
+        References       = data.frame(reference = REFERENCES_TEXT)
       )
     }
 
