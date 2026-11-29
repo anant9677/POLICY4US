@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use POLICY4US, please cite it as below."
 title: "POLICY4US: corpus-assisted policy discourse analysis for macOS"
-version: 0.2.4
-date-released: 2026-11-15
+version: 0.3.1
+date-released: 2026-11-29
 license: MIT
 doi: 10.5281/zenodo.24238710
 authors:
