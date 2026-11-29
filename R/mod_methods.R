@@ -6,16 +6,20 @@
 # documents are in the corpus (it reuses the same methods_note() that Export
 # writes into every download, so the two always agree).
 
-#' One method's card: name, plain-language description, formula, which tab
-#' uses it, and its reference(s) (by REFERENCES `key`, so the text above
-#' can't silently drift out of sync with the citation list).
+#' One method's accordion panel: name, plain-language description, formula,
+#' which tab uses it, and its reference(s) (by REFERENCES `key`, so the text
+#' above can't silently drift out of sync with the citation list). Collapsed
+#' by default (bslib::accordion() opens only the first panel) so the tab
+#' reads as a scannable list of nine headings rather than nine full cards at
+#' once -- expanding one does not affect the others (multiple = TRUE).
 #' @param description,formula a single string each (paste0() them yourself if
 #'   writing one across several lines -- passing several string literals here
 #'   would silently shift into the next parameter instead of concatenating).
 method_card <- function(title, tab, description, formula, ref_keys) {
   refs <- Filter(function(r) r$key %in% ref_keys, REFERENCES)
-  bslib::card(
-    bslib::card_header(shiny::span(title, shiny::tags$span(class = "badge text-bg-secondary ms-2", tab))),
+  bslib::accordion_panel(
+    title = shiny::span(title, shiny::tags$span(class = "badge text-bg-secondary ms-2", tab)),
+    value = title,
     shiny::p(description),
     if (!is.null(formula)) shiny::tags$pre(class = "small bg-light p-2 rounded", formula),
     shiny::tags$ul(class = "small mb-0", lapply(refs, function(ref)
@@ -41,6 +45,8 @@ mod_methods_ui <- function(id) {
                "Four of the fourteen references (older edited-volume chapters predating the DOI system) genuinely have ",
                "no stable online identifier; that is stated plainly rather than left blank or filled with a guess.")
     ),
+    bslib::accordion(
+      id = ns("methods_accordion"),
     method_card(
       "Keyness: log-likelihood G2 + Log Ratio", "3 Keywords",
       paste0("Which words are statistically over- or under-used in one set of documents (\"target\") compared to ",
@@ -112,6 +118,7 @@ mod_methods_ui <- function(id) {
       paste0("Combining corpus statistics with qualitative close reading (corpus-assisted discourse studies), ",
              "rather than treating either alone as sufficient."),
       NULL, c("baker_et_al_2008")
+    )
     ),
     shiny::uiOutput(ns("live"))
   )

@@ -6,14 +6,19 @@
 # (you cannot validate a dictionary you have not written yet), not because
 # the tabs happen to be numbered.
 
-#' One workflow-step card.
+#' One workflow-step accordion panel. Collapsed by default (bslib::accordion()
+#' opens only the first panel), so the tab reads as a scannable nine-step list
+#' rather than nine full cards stacked at once; expanding one step does not
+#' close another (multiple = TRUE), so the step 3-5 loop can be read side by
+#' side while deciding on the dictionary in step 6.
 #' @param does,why,before_you_move_on a single string each -- paste0() them
 #'   yourself if writing one across several lines (several string literals
 #'   here would silently shift into the next parameter instead of
 #'   concatenating; see the same note on method_card() in mod_methods.R).
 guide_step <- function(n, title, does, why, before_you_move_on = NULL) {
-  bslib::card(
-    bslib::card_header(shiny::span(shiny::tags$span(class = "badge text-bg-primary me-2", n), title)),
+  bslib::accordion_panel(
+    title = shiny::span(shiny::tags$span(class = "badge text-bg-primary me-2", n), title),
+    value = paste0("step-", n),
     shiny::p(shiny::strong("What it does: "), does),
     shiny::p(shiny::strong("Why here: "), why),
     if (!is.null(before_you_move_on))
@@ -23,6 +28,7 @@ guide_step <- function(n, title, does, why, before_you_move_on = NULL) {
 }
 
 mod_guide_ui <- function(id) {
+  ns <- shiny::NS(id)
   shiny::tagList(
     bslib::card(
       bslib::card_header("Guide: using POLICY4US in order"),
@@ -39,6 +45,8 @@ mod_guide_ui <- function(id) {
                        "a validation sample in step 8 records the exact dictionary version it was drawn against, and ",
                        "a later edit is flagged as making that sample stale)."))
     ),
+    bslib::accordion(
+      id = ns("steps_accordion"),
     guide_step(
       1, "Documents",
       paste0("Upload the policy texts (PDF, DOCX, TXT or MD). Each is checked by content (SHA-256), so the same ",
@@ -114,6 +122,7 @@ mod_guide_ui <- function(id) {
              "save/load."),
       paste0("The point of everything above was to produce something reportable and reproducible -- this is where ",
              "that happens. Save a project file too, so you (or a reviewer) can reopen the exact session later.")
+    )
     )
   )
 }

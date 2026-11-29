@@ -2,7 +2,7 @@
 # Provenance (checksums, versions), cited methods note, Excel export,
 # replication package and project save/load.
 
-APP_VERSION <- "0.3.0"
+APP_VERSION <- "0.3.1"
 
 # Every reference used anywhere in POLICY4US (methods note, replication package,
 # Export tab, Methods & References tab), as structured records rather than

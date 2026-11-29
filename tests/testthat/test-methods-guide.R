@@ -68,6 +68,12 @@ test_that("every method_card in Methods & References cites a real, existing refe
   # Overall approach) -- spot-check one of each
   expect_match(html, "G2 = 2 \\* \\[ a\\*ln")
   expect_match(html, "kappa = \\(p_o - p_e\\)")
+  # cards are collapsible accordion panels, not nine permanently-open cards:
+  # one <div class="accordion-body"> per method_card(), regardless of its
+  # open/closed state (collapsing only toggles a CSS class, it never removes
+  # the content from the DOM)
+  expect_match(html, 'data-require-bs-caller="accordion()"', fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("accordion-body", html, fixed = TRUE))), 9)
 })
 
 test_that("Guide covers all nine steps, in order, with the freeze-before-validating warning", {
@@ -85,6 +91,10 @@ test_that("Guide covers all nine steps, in order, with the freeze-before-validat
   expect_true(all(diff(pos) > 0))    # ...and in that order
   expect_match(html, "freeze the dictionary", fixed = TRUE)
   expect_match(html, "stale", fixed = TRUE)
+  # same collapsible-accordion structure as Methods & References, one panel
+  # per guide_step()
+  expect_match(html, 'data-require-bs-caller="accordion()"', fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("accordion-body", html, fixed = TRUE))), 9)
 })
 
 test_that("mod_methods_server shows nothing live with an empty corpus, and the real methods note once loaded", {

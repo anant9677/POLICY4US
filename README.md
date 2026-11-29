@@ -1,4 +1,4 @@
-# POLICY4US 0.3.0
+# POLICY4US 0.3.1
 
 *Part of the GIS4US family of research tools.*
 
@@ -21,7 +21,7 @@ bash ~/Downloads/restR/POLICY4US/install.sh --test
 The installer does the following:
 - installs the R packages;
 - syntax-checks every file;
-- runs all 415 tests;
+- runs all 419 tests;
 - builds `~/Applications/POLICY4US.app` and opens it.
 
 | Task | Command |
@@ -38,7 +38,7 @@ Closing the window stops R. Reloading the page does not stop it. While POLICY4US
 
 ## Workflow and methods
 
-The **Guide** tab walks through this exact order, step by step, with what to check before moving on. The **Methods & References** tab gives every method below its formula and a clickable DOI/ISBN, so you can verify each one directly against its source.
+The **Guide** tab walks through this exact order, step by step, with what to check before moving on. The **Methods & References** tab gives every method below its formula and a clickable DOI/ISBN, so you can verify each one directly against its source. Both are collapsible: open only the step or method you need, and any number can be open at once.
 
 | Tab | Method | Reference |
 |---|---|---|
@@ -84,7 +84,7 @@ The **Guide** tab walks through this exact order, step by step, with what to che
 
 ---
 
-## Tests (415 expectations)
+## Tests (419 expectations)
 
 - **Reference checks:**
   - G2 against a hand calculation of the Rayson & Garside formula, and against quanteda's 4-cell G2;
