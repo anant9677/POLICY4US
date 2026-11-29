@@ -8,6 +8,7 @@ stringi
 pdftools
 officer
 ggplot2
+rlang
 writexl
 digest
 httpuv

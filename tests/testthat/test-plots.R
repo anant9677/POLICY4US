@@ -17,7 +17,14 @@ test_that("plot_category_rate/share plot the data given, keyed by category", {
   p <- plot_category_rate(tr, "ylab", "title")
   expect_s3_class(p, "ggplot")
   expect_identical(p$data, tr)
-  expect_equal(p$labels$group, "category")
+  # group is mapped via aes(), not labs(): ggplot2 < 4.0 fills in $labels$group
+  # (and every other aes-derived label) as soon as the plot object is built,
+  # but ggplot2 >= 4.0 only does so once the plot is actually rendered
+  # (ggplot_build()), so $labels$group is NULL on a freshly-constructed plot
+  # there. The mapping itself (p$mapping$group) is a quosure on both versions,
+  # so check that directly instead of relying on $labels' version-dependent
+  # timing.
+  expect_equal(rlang::as_label(p$mapping$group), "category")
   expect_equal(p$labels$y, "ylab")
   expect_equal(p$labels$title, "title")
 
