@@ -1,0 +1,5 @@
+.Rhistory
+.RData
+.DS_Store
+tests/testthat/_snaps/
+*.rds

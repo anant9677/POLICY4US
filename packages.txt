@@ -1,0 +1,15 @@
+# R packages POLICY4US needs (installed by install.sh)
+shiny
+bslib
+DT
+quanteda
+quanteda.textstats
+stringi
+pdftools
+officer
+ggplot2
+writexl
+digest
+httpuv
+later
+testthat

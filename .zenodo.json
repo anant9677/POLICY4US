@@ -1,0 +1,23 @@
+{
+  "title": "POLICY4US: corpus-assisted policy discourse analysis for macOS",
+  "upload_type": "software",
+  "version": "0.2.4",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Pathak, Anant Kumar",
+      "orcid": "0000-0001-6516-459X"
+    }
+  ],
+  "keywords": [
+    "policy analysis",
+    "critical discourse analysis",
+    "corpus linguistics",
+    "tourism policy",
+    "R",
+    "Shiny",
+    "GIS4US"
+  ],
+  "description": "<p>POLICY4US is a desktop R/Shiny application for corpus-assisted policy discourse analysis. It treats policy texts as data using established methods (frequency, log-likelihood keyness with Log Ratio, MI/t/LL collocation, concordance, Biber modal classes and dictionary content analysis), with built-in validation (precision with Wilson intervals, Cohen's kappa, Krippendorff's alpha) and a replication-package export. All processing runs locally on macOS.</p><p>POLICY4US is part of the GIS4US family of research tools.</p>",
+  "notes": "0.2.4 stops document labels repeating the year and tidies documentation; no statistic changed from 0.2.2."
+}
