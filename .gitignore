@@ -3,3 +3,7 @@
 .DS_Store
 tests/testthat/_snaps/
 *.rds
+
+# Desktop Electron shell (Windows installer)
+desktop/node_modules/
+desktop/dist/

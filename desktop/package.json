@@ -1,0 +1,58 @@
+{
+  "name": "policy4us-desktop",
+  "version": "0.3.2",
+  "description": "Desktop shell for POLICY4US (R/Shiny corpus-assisted discourse analysis tool) -- Windows installer, adapted from the GIS4US Spatial Research Suite desktop shell.",
+  "author": "Anant Kumar Pathak",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^32.3.3",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.policy4us.app",
+    "productName": "POLICY4US",
+    "asar": true,
+    "files": [
+      "main.js",
+      "package.json",
+      "splash.html",
+      "build/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "shinyapp",
+        "filter": [
+          "app.R",
+          "packages.txt",
+          "R/**/*",
+          "www/**/*",
+          "!**/*.bak",
+          "!.DS_Store"
+        ]
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico",
+      "publisherName": "Anant Kumar Pathak"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "artifactName": "POLICY4US-${version}-x64.${ext}"
+    }
+  }
+}

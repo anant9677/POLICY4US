@@ -1,0 +1,45 @@
+name: Build Windows installer
+
+# Builds the POLICY4US Windows .exe installer (desktop/ Electron shell) on a
+# real Windows runner, which is required because embedding the custom app
+# icon and building the NSIS installer needs Windows-native tools (rcedit)
+# that electron-builder can't run under Wine on most sandboxed Linux CI/dev
+# environments. This Phase-1 shell does not bundle R -- the installer just
+# wraps the Shiny app; R + packages.txt must already be installed on the
+# machine that runs POLICY4US.exe.
+on:
+  workflow_dispatch: {}
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build Windows installer (NSIS)
+        working-directory: desktop
+        run: npm run build:win
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: POLICY4US-windows-installer
+          path: desktop/dist/*.exe
+
+      - name: Attach installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: gh release upload "${{ github.ref_name }}" desktop/dist/*.exe --clobber
