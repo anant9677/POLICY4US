@@ -1,18 +1,31 @@
-# POLICY4US 0.3.1
+# POLICY4US 0.3.2
 
 *Part of the GIS4US family of research tools.*
 
-POLICY4US is a Mac desktop app that treats policy texts as data. Everything in it is an **established, citable method** of corpus-assisted discourse analysis (Baker et al. 2008) and content analysis (Krippendorff 2004), together with built-in validation and a replication package. All processing happens locally on your Mac.
+POLICY4US is a desktop app for macOS and Windows that treats policy texts as data. Everything in it is an **established, citable method** of corpus-assisted discourse analysis (Baker et al. 2008) and content analysis (Krippendorff 2004), together with built-in validation and a replication package. All processing happens locally on your own machine -- nothing is uploaded anywhere.
 
 > **Design rule for v0.2:** an unvalidated default counts as an untested measurement claim, so POLICY4US ships none. The dictionary is your own instrument. The modal classes come from a published grammar. Every statistic follows its original formula, and the tests check those formulas against hand calculations or reference implementations.
 
 ---
 
-## Install (one time)
+## Install
+
+### Easiest: download the ready-made installer
+
+Grab the latest build for your platform from the Releases page:
+**https://github.com/anant9677/POLICY4US/releases/latest**
+
+- **macOS:** download `POLICY4US-<version>-macOS.dmg`, open it, drag POLICY4US into Applications. It bundles its own copy of R and every package, so **no R install and no Terminal needed** -- just double-click to run it afterwards. It opens in its own native window (not a browser tab).
+- **Windows:** download `POLICY4US-<version>-x64.exe` and run the installer. This first Windows build is Phase 1: it wraps the app but does **not** bundle R yet, so R 4.1+ and the packages in `packages.txt` need to already be installed on that machine (run `install.sh`'s package-install step, or install them manually).
+
+**First-launch security warnings are expected right now, on both platforms** -- this is an independently-published app without a (paid) code-signing certificate yet, not a sign anything is wrong:
+- **macOS** will say it "cannot check [the app] for malicious software." Right-click the app (not double-click) and choose **Open**, or go to System Settings > Privacy & Security and click **Open Anyway**. Details and how to remove this permanently: `mac/NOTARIZATION.md`.
+- **Windows** will show "Windows protected your PC." Click **More info**, then **Run anyway**. Details and how to remove this permanently: `desktop/CODE_SIGNING.md`.
+
+### From source (for development, or to build it yourself)
 
 1. **R 4.1 or newer.** If R is not installed, get it from https://cran.r-project.org/bin/macosx/. On Apple silicon (M1/M2/M3), use the *arm64* .pkg.
-2. **Google Chrome** (optional). With Chrome, POLICY4US opens in its own app window. Without it, it opens in Safari.
-3. Unzip into `~/Downloads/restR/`, then run in Terminal:
+2. Unzip into `~/Downloads/restR/`, then run in Terminal:
 
 ```bash
 bash ~/Downloads/restR/POLICY4US/install.sh --test
@@ -29,10 +42,9 @@ The installer does the following:
 | Update | `bash install.sh` again |
 | Uninstall | `bash install.sh --uninstall` |
 | Log | `~/Library/Logs/POLICY4US.log` |
+| Build a distributable, self-contained .dmg | `bash mac/build_dmg.sh` (see `mac/NOTARIZATION.md` to also sign/notarize it) |
 
 Closing the window stops R. Reloading the page does not stop it. While POLICY4US runs, its icon stays in the Dock; to quit, close the POLICY4US window rather than using Quit from the Dock. If no window connects within 2 minutes (for example, the browser failed to open), R stops by itself.
-
-**v0.2.1 fix:** the launcher now keeps R in the foreground of the app. In 0.2.0, macOS ended the background R process as soon as the launcher exited, so no window appeared.
 
 ---
 
@@ -116,6 +128,8 @@ R/fct_export.R        references, methods note, Excel, replication package, proj
 R/mod_*.R             one Shiny module per tab
 tests/testthat/       unit, reference and module tests
 mac/                  launcher, start.R, window opener, Info.plist, icon, dependency installer
+desktop/              Electron shell for the Windows .exe build (electron-builder + NSIS)
+.github/workflows/    CI that builds the Windows installer on a real Windows runner
 ```
 
 ## References
@@ -139,7 +153,7 @@ Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
 
 MIT licence (see `LICENSE`). Citation metadata is in `CITATION.cff`. Cite the Zenodo DOI of the version you used.
 
-**DOI.** All versions: https://doi.org/10.5281/zenodo.24238710 (always resolves to the latest). Version 0.2.3: https://doi.org/10.5281/zenodo.24238788.
+**DOI.** All versions (concept DOI, always resolves to the latest): https://doi.org/10.5281/zenodo.24238710. This version, 0.3.2: https://doi.org/10.5281/zenodo.24652284.
 Development note: the code was written with the assistance of Claude (Anthropic) and checked by the author against the test suite.
 
 ## Roadmap (your own extensions, later)
