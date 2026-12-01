@@ -39,7 +39,15 @@ tryCatch(
     launch.browser = function(url) {
       writeLines(url, url_file)
       cat(format(Sys.time()), "- opening window at", url, "\n")
-      system2("/bin/bash", c(shQuote(open_window), shQuote(url)), wait = FALSE)
+      # If launcher_bundled.sh already pre-launched PolicyViewer with a
+      # loading screen (the normal cold-start case), it is already polling
+      # this same url file itself and will switch to it on its own -- opening
+      # a second window here would recreate the old duplicate-window bug.
+      if (!identical(Sys.getenv("POLICY4US_VIEWER_PRELAUNCHED"), "1")) {
+        system2("/bin/bash", c(shQuote(open_window), shQuote(url)), wait = FALSE)
+      } else {
+        cat(format(Sys.time()), "- viewer was pre-launched with a loading screen; it will pick up this URL itself\n")
+      }
     }
   ),
   finally = unlink(url_file)

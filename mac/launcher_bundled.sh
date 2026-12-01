@@ -40,4 +40,15 @@ if [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 2000000 ]; then mv -f "$LOG" "$LOG
 export POLICY4US_APP_DIR="$RES/app"
 export POLICY4US_SUPPORT_DIR="$SUPPORT"
 export POLICY4US_OPEN_WINDOW_SCRIPT="$RES/open_window.sh"
+
+# Show a branded loading screen the INSTANT the icon is double-clicked,
+# rather than leaving the user looking at nothing while R cold-starts (can
+# take several seconds loading all the analysis packages the first time).
+# PolicyViewer itself polls $SUPPORT/url and switches to the real app once
+# start.R's launch.browser callback below writes it -- see main.swift.
+if [ -x "$RES/PolicyViewer" ]; then
+  "$RES/PolicyViewer" "@$SUPPORT/url" &
+  export POLICY4US_VIEWER_PRELAUNCHED=1
+fi
+
 exec "$RSCRIPT" --no-init-file "$RES/start.R" >> "$LOG" 2>&1
