@@ -81,6 +81,9 @@ done
 
 # 6. Copy app code -------------------------------------------------------------
 cp -R "$HERE/app.R" "$HERE/R" "$HERE/packages.txt" "$APP/Contents/Resources/app/"
+# www/ was missing here before -- Shiny serves the navbar logo, favicon and
+# self-hosted fonts from it, so without this the app ran with none of them.
+[ -d "$HERE/www" ] && cp -R "$HERE/www" "$APP/Contents/Resources/app/"
 
 # 7. Launcher + runtime scripts -------------------------------------------------
 cp "$HERE/mac/start_bundled.R" "$APP/Contents/Resources/start.R"

@@ -48,7 +48,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 }
 
 let app = NSApplication.shared
-app.setActivationPolicy(.regular)
+// .accessory, not .regular: PolicyViewer is launched as a helper process
+// from inside the already-running POLICY4US.app (which already owns the
+// branded Dock icon from Info.plist/icns). .regular would make PolicyViewer
+// register its own, separate, unbranded Dock/Launchpad entry -- the "exe
+// icon next to the app icon" bug. .accessory still shows and activates the
+// window normally; it just doesn't create a second Dock presence.
+app.setActivationPolicy(.accessory)
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()
