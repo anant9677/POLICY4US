@@ -124,11 +124,24 @@ else
   say "PolicyViewer will be skipped -- will fall back to a browser window."
 fi
 
-# 9. Ad-hoc signing (reduces, but does NOT remove, the Gatekeeper warning on
-#    first launch -- that needs a paid Apple Developer ID + notarization,
-#    which this script cannot do for you) --------------------------------------
-say "Ad-hoc signing..."
-codesign --force --deep --sign - "$APP" 2>&1 | tail -5 || true
+# 9. Signing -- real Developer ID + notarization if you have one set up,
+#    otherwise ad-hoc (which reduces, but does NOT remove, the Gatekeeper
+#    warning on first launch). To use a real identity, export these in your
+#    own Terminal before running this script (never type them for Claude):
+#      export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+#      export APPLE_ID="you@example.com"
+#      export APPLE_TEAM_ID="TEAMID"
+#      export APPLE_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx"   # app-specific password, not your Apple ID password
+#    See mac/NOTARIZATION.md for how to get these (one-time, costs $99/yr).
+if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+  say "Signing with Developer ID: $APPLE_SIGNING_IDENTITY (hardened runtime)..."
+  codesign --force --deep --options runtime --timestamp     --entitlements "$HERE/mac/entitlements.plist"     --sign "$APPLE_SIGNING_IDENTITY" "$APP" 2>&1 | tail -10
+  NOTARIZE=1
+else
+  say "Ad-hoc signing (no APPLE_SIGNING_IDENTITY set -- see mac/NOTARIZATION.md to upgrade this)..."
+  codesign --force --deep --sign - "$APP" 2>&1 | tail -5 || true
+  NOTARIZE=0
+fi
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 
 say "App bundle built: $APP"
@@ -164,10 +177,34 @@ ln -s /Applications "$DMG_STAGE/Applications"
 rm -f "$DMG"
 hdiutil create -volname "POLICY4US $VERSION" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG"
 
+# 12. Notarize + staple the .dmg itself (only if step 9 signed with a real
+#     Developer ID) -- this is what actually removes the Gatekeeper warning;
+#     ad-hoc/no signing can never be notarized. -------------------------------
+if [ "${NOTARIZE:-0}" = "1" ] && [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
+  say "Submitting to Apple for notarization (can take a few minutes)..."
+  if xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+      --password "$APPLE_APP_PASSWORD" --wait 2>&1 | tail -20; then
+    say "Stapling notarization ticket to the .dmg..."
+    xcrun stapler staple "$DMG" 2>&1 | tail -5 || say "WARNING: stapling failed -- dmg is notarized but needs internet on first open to verify."
+    NOTARIZED=1
+  else
+    say "WARNING: notarization submission failed -- shipping the Developer-ID-signed (but not notarized) dmg instead."
+    NOTARIZED=0
+  fi
+else
+  NOTARIZED=0
+fi
+
 say "Done: $DMG"
 du -sh "$DMG" || true
+if [ "$NOTARIZED" = "1" ]; then
+  say "This build is signed with a real Developer ID AND notarized by Apple --"
+  say "it should open with NO Gatekeeper warning at all."
+else
 say "NOTE: this app is NOT notarized by Apple (that needs a paid $99/yr Apple"
 say "Developer ID). People downloading it from the website will likely see a"
 say "Gatekeeper warning on first open. Workaround to mention on the download"
 say "page: right-click the app (not double-click) and choose Open, or go to"
 say "System Settings > Privacy & Security and click 'Open Anyway'."
+  say "See mac/NOTARIZATION.md for how to remove this warning permanently."
+fi

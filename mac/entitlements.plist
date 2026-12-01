@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Needed because the bundled R.framework + R packages contain many
+	     .dylib/.so files that are not Apple- or same-team-signed; Apple's
+	     Hardened Runtime (required for notarization) would otherwise refuse
+	     to load them at all. -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+	<!-- R's bytecode JIT needs this under Hardened Runtime. -->
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<!-- The app talks to its own local Shiny server (127.0.0.1) and the
+	     in-app "Check for Updates" link talks to github.com. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

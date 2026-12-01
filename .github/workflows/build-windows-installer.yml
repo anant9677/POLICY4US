@@ -36,6 +36,17 @@ jobs:
 
       - name: Build Windows installer (NSIS)
         working-directory: desktop
+        # CSC_LINK / CSC_KEY_PASSWORD let electron-builder code-sign the .exe
+        # with a real certificate when WINDOWS_CERT_PFX_BASE64 and
+        # WINDOWS_CERT_PASSWORD are set as repo secrets (Settings > Secrets
+        # and variables > Actions, done by Anant in the GitHub UI -- never
+        # pasted into a chat). CSC_LINK accepts a base64-encoded .pfx
+        # directly. If the secrets are unset/empty, electron-builder skips
+        # signing exactly as it does today, so this is a no-op until a
+        # certificate is added. See desktop/CODE_SIGNING.md.
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: npm run build:win
 
       - name: Upload installer artifact
