@@ -22,7 +22,13 @@ read_policy_file <- function(path, original_name = basename(path)) {
     stop(sprintf("Unsupported file type '.%s' - use PDF, DOCX, TXT or MD.", ext), call. = FALSE)
   }
   pages <- switch(ext,
-    pdf  = pdftools::pdf_text(path),
+    pdf  = tryCatch(pdftools::pdf_text(path), error = function(e) {
+      msg <- conditionMessage(e)
+      if (grepl("password|encrypt", msg, ignore.case = TRUE)) {
+        stop("This PDF is password-protected. Remove the password (e.g. with Preview > Export, or your PDF reader's Remove Security option) and re-upload.", call. = FALSE)
+      }
+      stop(sprintf("Could not read this PDF (%s). It may be corrupted -- try re-exporting or re-saving it.", msg), call. = FALSE)
+    }),
     docx = read_docx_text(path),
     txt  = ,
     md   = paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
