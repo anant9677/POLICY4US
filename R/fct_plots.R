@@ -23,6 +23,17 @@ wrap_x <- function(max_chars = 22) {
   ggplot2::scale_x_discrete(labels = trunc)
 }
 
+#' Wrap a long y-axis title onto two lines. The live in-app charts render at
+#' a fixed height of only ~3.6-4in (plotOutput height / res=110), far
+#' shorter than the 6in used for the downloaded PNG. A long y-axis title
+#' rotated 90 degrees needs vertical room proportional to its full string
+#' length; at that in-app height a one-line title like "Modals per 1,000
+#' words" is taller than the whole device and overlaps the plot title
+#' sitting above it (confirmed by rendering at the exact live dimensions).
+#' Splitting it across two shorter rotated lines fixes this without
+#' changing plotOutput's height.
+wrap_y <- function(label, width = 14) paste(strwrap(label, width), collapse = "\n")
+
 theme_policy <- function() {
   ggplot2::theme_minimal(base_size = 13) +
     ggplot2::theme(legend.position = "bottom", panel.grid.minor = ggplot2::element_blank(),
@@ -45,14 +56,14 @@ plot_category_share <- function(tr, title) {
   ggplot2::ggplot(tr, ggplot2::aes(x = display, y = share, fill = category)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::scale_fill_manual(values = pal_for(levels(tr$category))) +
-    ggplot2::labs(x = NULL, y = "% of category matches", fill = NULL, title = title) +
+    ggplot2::labs(x = NULL, y = wrap_y("% of category matches"), fill = NULL, title = title) +
     wrap_x() + theme_policy() +
     ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2))
 }
 
-plot_theme_trends   <- function(tr) plot_category_rate(tr, "Matches per 10,000 words", "Dictionary categories across policies")
+plot_theme_trends   <- function(tr) plot_category_rate(tr, wrap_y("Matches per 10,000 words"), "Dictionary categories across policies")
 plot_theme_share    <- function(tr) plot_category_share(tr, "Category mix within each policy")
-plot_modality_rate  <- function(mp) plot_category_rate(mp, "Modals per 1,000 words", "Modal verbs by semantic class (Biber et al. 1999)")
+plot_modality_rate  <- function(mp) plot_category_rate(mp, wrap_y("Modals per 1,000 words"), "Modal verbs by semantic class (Biber et al. 1999)")
 plot_modality_share <- function(mp) plot_category_share(mp, "Share of modal classes within each policy")
 
 #' Keyness bars; bars below the chosen G2 threshold are faded

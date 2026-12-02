@@ -30,7 +30,7 @@ test_that("plot_category_rate/share plot the data given, keyed by category", {
 
   ps <- plot_category_share(tr, "share title")
   expect_identical(ps$data, tr)
-  expect_equal(ps$labels$y, "% of category matches")
+  expect_equal(ps$labels$y, wrap_y("% of category matches"))  # label now wrapped to 2 lines to fix in-app title/axis overlap (see fct_plots.R wrap_y())
   expect_equal(ps$labels$title, "share title")
 })
 
