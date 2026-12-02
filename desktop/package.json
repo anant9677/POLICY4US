@@ -1,6 +1,6 @@
 {
   "name": "policy4us-desktop",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Desktop shell for POLICY4US (R/Shiny corpus-assisted discourse analysis tool) -- Windows installer, adapted from the GIS4US Spatial Research Suite desktop shell.",
   "author": "Anant Kumar Pathak",
   "license": "MIT",
