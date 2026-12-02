@@ -19,7 +19,7 @@
 import Cocoa
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
     var window: NSWindow!
     var webView: WKWebView!
     var pollTimer: Timer?
@@ -78,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUI
         let config = WKWebViewConfiguration()
         webView = WKWebView(frame: rect, configuration: config)
         webView.uiDelegate = self
+        webView.navigationDelegate = self
         window.contentView = webView
 
         if arg.hasPrefix("@") {
@@ -148,6 +149,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUI
         panel.begin { response in
             completionHandler(response == .OK ? panel.urls : nil)
         }
+    }
+
+    // Every "Download PNG/CSV/.txt/.xlsx/.zip/.rds" button in the app (they
+    // all use shiny::downloadButton()/downloadHandler(), so they all render
+    // identically) is an <a target="_blank" download href="..."> link. The
+    // bare `download` attribute makes WebKit route the click straight here
+    // with shouldPerformDownload == true -- it never goes through
+    // createWebViewWith/new-window handling at all, regardless of the
+    // target="_blank" also being present. Returning .download converts it
+    // into a WKDownload, which fixes every download button in the app at
+    // once. Everything else (loading the Shiny app itself, its internal
+    // navigation) is unaffected and keeps the normal .allow behaviour.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(navigationAction.shouldPerformDownload ? .download : .allow)
+    }
+
+    // Belt-and-braces: a response WebKit can't display at all (e.g. a
+    // .zip/.xlsx/.rds served without an explicit download-attribute link)
+    // becomes a download too, instead of a blank/failed page.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    // A plain target="_blank" link WITHOUT the download attribute (the
+    // DOI/reference links on the Methods & References tab) reaches here
+    // instead, since decidePolicyFor(navigationAction) above allows it
+    // through untouched. PolicyViewer only ever has the one window, so
+    // hand these off to the user's normal browser instead of creating a
+    // second WKWebView inside the app.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            NSWorkspace.shared.open(url)
+        }
+        return nil
+    }
+
+    // WKDownloadDelegate ------------------------------------------------
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        DispatchQueue.main.async {
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = suggestedFilename
+            panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            panel.canCreateDirectories = true
+            panel.beginSheetModal(for: self.window) { response in
+                completionHandler(response == .OK ? panel.url : nil)
+            }
+        }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        FileHandle.standardError.write("POLICY4US: download failed -- \(error.localizedDescription)\n".data(using: .utf8)!)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
