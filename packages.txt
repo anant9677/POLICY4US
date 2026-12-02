@@ -7,6 +7,8 @@ quanteda.textstats
 stringi
 pdftools
 officer
+xml2
+striprtf
 ggplot2
 rlang
 writexl

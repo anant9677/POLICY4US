@@ -120,3 +120,20 @@ pre.shiny-text-output { white-space: pre-wrap; word-break: normal; font-size: 0.
 dl_button <- function(id, label) {
   shiny::div(class = "mt-2 mb-2", shiny::downloadButton(id, label, class = "btn-sm btn-outline-primary"))
 }
+
+#' A fileInput that lets the user pick a FOLDER instead of individual files.
+#' Produces the exact markup shiny::fileInput() does (so its existing JS
+#' binding and server-side input$<id> data.frame work completely unchanged),
+#' with webkitdirectory/directory/mozdirectory added to the underlying
+#' <input> so the OS folder picker opens instead of a file picker. Every
+#' supported file inside the chosen folder (recursively) then arrives as if
+#' it had been multi-selected by hand. One limitation: the standard fileInput
+#' binding only reads each File object's base name, not its webkitRelativePath,
+#' so files from different subfolders that happen to share a name are only
+#' told apart by content (the existing SHA-256 de-dup in mod_documents.R).
+dir_file_input <- function(id, label, ..., buttonLabel = "Choose folder") {
+  x <- shiny::fileInput(id, label, multiple = TRUE, buttonLabel = buttonLabel, ...)
+  htmltools::tagQuery(x)$find(".shiny-input-file")$
+    addAttrs(webkitdirectory = NA, directory = NA, mozdirectory = NA)$
+    allTags()
+}

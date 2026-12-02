@@ -54,7 +54,7 @@ The **Guide** tab walks through this exact order, step by step, with what to che
 
 | Tab | Method | Reference |
 |---|---|---|
-| **1 Documents** | Text extraction, cleaning, SHA-256 checksum of every original file, cleaned-text download | - |
+| **1 Documents** | Text extraction (PDF, DOCX, PPTX, ODT, RTF, HTML, TXT, MD -- pick files or a whole folder at once), cleaning, SHA-256 checksum of every original file, cleaned-text download | - |
 | **2 Overview** | Words, types, sentences, mean sentence length; **frequency list** per 10,000 words with range | standard corpus practice |
 | **3 Keywords** | Keyness: log-likelihood G2 as in the UCREL calculator (2-cell form); **Log Ratio** effect size; critical values 3.84 / 6.63 / 10.83 / 15.13 | Dunning 1993; Rayson & Garside 2000; Hardie 2014 |
 | **4 Collocates** | Window collocates (L/R span) with **MI**, **t-score** and **LL**; minimum co-occurrence | Church & Hanks 1990; Church et al. 1991; Dunning 1993; Evert 2008 |
@@ -119,7 +119,7 @@ setwd("~/Downloads/restR/POLICY4US/tests"); testthat::test_dir("testthat")
 ```
 app.R                 entry point (Shiny auto-loads R/)
 R/utils_text.R        normalisation, header/footer removal, re-flow, labels, years
-R/fct_ingest.R        PDF / DOCX / TXT reading, checksums, document table
+R/fct_ingest.R        PDF / DOCX / PPTX / ODT / RTF / HTML / TXT reading, checksums, document table
 R/fct_categories.R    list parser, Biber lexicon, regex engine, hit extraction, version id
 R/fct_analysis.R      sentences, frequency, keyness, collocates, KWIC, category profiles
 R/fct_validation.R    sampling, Wilson CI, precision, Cohen's kappa, Krippendorff's alpha

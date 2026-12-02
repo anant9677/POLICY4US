@@ -136,8 +136,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUI
                  completionHandler: @escaping ([URL]?) -> Void) {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
+        // parameters.allowsDirectories is true when the originating
+        // <input type=file webkitdirectory> (our "Choose folder" button)
+        // requested a directory picker. We only need to hand WebKit back
+        // the chosen FOLDER's URL -- WebCore's own FileListCreator then
+        // recursively walks it off the main thread to build the JS-visible
+        // FileList (skipping hidden files/symlinks), so no manual directory
+        // walk is needed here.
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.canChooseFiles = !parameters.allowsDirectories
         panel.begin { response in
             completionHandler(response == .OK ? panel.urls : nil)
         }

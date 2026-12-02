@@ -8,10 +8,15 @@ mod_documents_ui <- function(id) {
       bslib::card(
         bslib::card_header("Add policy documents"),
         shiny::fileInput(ns("files"), NULL, multiple = TRUE,
-                         accept = c(".pdf", ".docx", ".txt", ".md"),
-                         buttonLabel = "Choose files", placeholder = "PDF, DOCX, TXT or MD"),
+                         accept = c(".pdf", ".docx", ".pptx", ".odt", ".rtf", ".html", ".htm", ".txt", ".md"),
+                         buttonLabel = "Choose files",
+                         placeholder = "PDF, DOCX, PPTX, ODT, RTF, HTML, TXT or MD"),
+        dir_file_input(ns("folder"), NULL,
+                       accept = c(".pdf", ".docx", ".pptx", ".odt", ".rtf", ".html", ".htm", ".txt", ".md"),
+                       buttonLabel = "Choose folder"),
         shiny::p(class = "text-muted small",
                  "Text is extracted on your Mac - nothing is uploaded anywhere. ",
+                 "\"Choose folder\" reads every supported file inside it (and its subfolders). ",
                  "Check each policy's label and year: the year sets the order on every chart."),
         shiny::actionButton(ns("remove"), "Remove selected", class = "btn-outline-danger btn-sm")
       ),
@@ -35,8 +40,24 @@ mod_documents_ui <- function(id) {
 mod_documents_server <- function(id, r) {
   shiny::moduleServer(id, function(input, output, session) {
 
-    shiny::observeEvent(input$files, {
-      f <- input$files
+    # Shared by both the "Choose files" and "Choose folder" inputs -- a
+    # Shiny fileInput's $datapath/$name/$size data.frame looks identical
+    # either way (the folder picker just hands shiny many files at once,
+    # each losing its subfolder path, which is fine: dedup is by SHA-256).
+    ingest_files <- function(f) {
+      if (is.null(f) || !nrow(f)) return()
+      # Silently drop anything the folder picker swept up that isn't a
+      # policy file at all (e.g. .DS_Store, other junk inside the folder) --
+      # these aren't "errors", the user didn't choose them individually.
+      ext <- tolower(tools::file_ext(f$name))
+      unsupported <- !ext %in% SUPPORTED_EXT
+      if (any(unsupported) && any(!unsupported)) {
+        f <- f[!unsupported, , drop = FALSE]
+      } else if (all(unsupported)) {
+        shiny::showNotification("No supported files found there (PDF, DOCX, PPTX, ODT, RTF, HTML, TXT or MD).",
+                                type = "warning", duration = 8)
+        return()
+      }
       # Duplicate check is by CONTENT (SHA-256), not just file name: the same
       # policy re-uploaded under a different file name (a renamed copy, a
       # re-export) would otherwise be silently double-counted, skewing every
@@ -72,7 +93,10 @@ mod_documents_server <- function(id, r) {
       r$keyness <- NULL
       r$collocates <- NULL
       r$kwic <- NULL
-    })
+    }
+
+    shiny::observeEvent(input$files, ingest_files(input$files))
+    shiny::observeEvent(input$folder, ingest_files(input$folder))
 
     table_data <- shiny::reactive({
       d <- r$docs
