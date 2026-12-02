@@ -10,16 +10,25 @@ pal_for <- function(levels) {
   cols
 }
 
-#' Wrap long document labels on the x axis instead of rotating them
-wrap_x <- function(width = 16) {
-  ggplot2::scale_x_discrete(labels = function(x) vapply(x, function(s) paste(strwrap(s, width), collapse = "\n"), ""))
+#' Truncate long document labels and angle them on the x axis.
+#' Wrapping onto multiple stacked lines was tried first but still
+#' overlapped between neighbouring bars once there were several long
+#' policy labels in a narrow card: each wrapped line still needs its own
+#' per-category width, and strwrap()'s character-count estimate does not
+#' match actual (proportional-font) pixel width. A single truncated,
+#' rotated line only needs diagonal space, so it stays legible regardless
+#' of how many categories there are or how long their labels are.
+wrap_x <- function(max_chars = 22) {
+  trunc <- function(x) ifelse(nchar(x) > max_chars, paste0(substr(x, 1, max_chars - 1), "…"), x)
+  ggplot2::scale_x_discrete(labels = trunc)
 }
 
 theme_policy <- function() {
   ggplot2::theme_minimal(base_size = 13) +
     ggplot2::theme(legend.position = "bottom", panel.grid.minor = ggplot2::element_blank(),
-                   axis.text.x = ggplot2::element_text(size = 10, lineheight = 0.9),
-                   plot.title.position = "plot")
+                   axis.text.x = ggplot2::element_text(size = 10, angle = 40, hjust = 1, vjust = 1),
+                   plot.title.position = "plot",
+                   plot.margin = ggplot2::margin(5.5, 11, 5.5, 5.5))
 }
 
 plot_category_rate <- function(tr, ylab, title) {
